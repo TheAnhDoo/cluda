@@ -171,7 +171,7 @@ def run_generator():
     send_to_telegram("Bot is running! Starting to generate and check gift codes.")
 
     # Multi-threading setup
-    num_threads = 30 # Adjust as needed
+    num_threads = 10  # Adjust as needed
 
     def worker():
         while True:
