@@ -160,11 +160,32 @@ def check_proxy():
     except requests.exceptions.RequestException as e:
         print(f"Proxy check failed: {str(e)}")
 
+def check_ip():
+    test_url = "http://httpbin.org/ip"
+    proxies = {proxy_type: proxy, 'https': proxy} if proxy else None
+    try:
+        response = requests.get(test_url, proxies=proxies, timeout=10)
+        response.raise_for_status()
+        print(f"Your current IP: {response.json()['origin']}")
+    except requests.exceptions.RequestException as e:
+        print(f"IP check failed: {str(e)}")
+
 def remove_proxy():
     global proxy, proxy_type
     proxy = None
     proxy_type = None
     print("Proxy removed.")
+
+def test_one_random():
+    code = str(uuid.uuid4())
+    print(f"Generating and checking random code: {code}")
+    result = check_gift_code(code)
+    print("Full Response Log:")
+    print(result)
+    if result['valid'] and not result['redeemed']:
+        hit_message = f"HIT! Valid gift code: {code}\nTier: {result['tier']}\nDuration Months: {result['duration_months']}"
+        print(hit_message)
+        send_to_telegram(hit_message)
 
 def run_generator():
     # Send initial notification
@@ -206,7 +227,9 @@ def main_menu():
         print("   2.1 Set proxy")
         print("   2.2 Check proxy")
         print("   2.3 Remove proxy")
+        print("   2.4 IP check")
         print("3. Run")
+        print("4. Test one random check")
         print("q. Quit")
         
         choice = input("Enter your choice: ").strip().lower()
@@ -219,8 +242,12 @@ def main_menu():
             check_proxy()
         elif choice == '2.3':
             remove_proxy()
+        elif choice == '2.4':
+            check_ip()
         elif choice == '3':
             run_generator()
+        elif choice == '4':
+            test_one_random()
         elif choice == 'q':
             sys.exit(0)
         else:
